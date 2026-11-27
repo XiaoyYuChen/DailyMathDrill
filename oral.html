@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>口算题生成器 - 数学每日一练</title>
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="page-oral">
+    <div class="layout">
+        <aside class="sidebar">
+            <h2>生成类型</h2>
+            <ul id="questionTypeList" class="type-list">
+                <li data-value="fourDigitAddSub">4位数加减运算练习</li>
+                <li data-value="roundAddition" class="active">凑整加法练习</li>
+                <li data-value="roundSubtraction">凑整减法练习</li>
+                <li data-value="addition">100以内连加</li>
+                <li data-value="subtraction">100以内连减</li>
+                <li data-value="subtract9">减9练习</li>
+                <li data-value="multiplication">连乘运算</li>
+                <li data-value="division">连除运算</li>
+                <li data-value="mixedOperation">3数混合运算</li>
+                <li data-value="remainder">求余数练习</li>
+                <li data-value="remainderAdvanced">求余数 &gt;100</li>
+                <li data-value="commutative">交换律简便计算</li>
+                <li data-value="associative">结合律简便计算</li>
+                <li data-value="distributive">分配律简便计算</li>
+            </ul>
+            <div class="settings">
+                <label>打印答案 <input type="checkbox" id="answerToggle" checked></label>
+            </div>
+            <div class="sidebar-actions">
+                <button class="btn" id="regenBtn">重新出题</button>
+                <button class="btn btn-print" id="printBtn">打印</button>
+                <a class="btn-ghost" href="index.html">← 返回首页</a>
+            </div>
+        </aside>
+        <main class="main">
+            <h1>口算题生成器</h1>
+            <div id="questions" class="questions"></div>
+        </main>
+    </div>
+    <script src="assets/oral.js" defer></script>
+</body>
+</html>

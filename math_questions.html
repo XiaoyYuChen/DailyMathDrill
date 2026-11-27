@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数学运算题生成器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            overflow: hidden;
+        }
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+        .sidebar {
+            width: 200px;
+            background-color: #333;
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+        }
+        .sidebar h2 {
+            margin-top: 0;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        #questionTypeList {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 20px 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+        #questionTypeList::-webkit-scrollbar {
+            width: 0;
+        }
+        #questionTypeList:hover::-webkit-scrollbar {
+            width: 8px;
+        }
+        #questionTypeList::-webkit-scrollbar-track {
+            background: #444;
+            border-radius: 4px;
+        }
+        #questionTypeList::-webkit-scrollbar-thumb {
+            background: #666;
+            border-radius: 4px;
+        }
+        #questionTypeList::-webkit-scrollbar-thumb:hover {
+            background: #888;
+        }
+        #questionTypeList li {
+            padding: 10px 15px;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            transition: background-color 0.3s;
+        }
+        #questionTypeList li:hover {
+            background-color: #444;
+        }
+        #questionTypeList li.active {
+            background-color: #4CAF50;
+        }
+        .sidebar-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: auto;
+        }
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            background-color: white;
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-top: 0;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        #printBtn {
+            background-color: #2196F3;
+        }
+        #printBtn:hover {
+            background-color: #0b7dda;
+        }
+        .questions {
+            margin-top: 12px;
+        }
+        .question {
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 4px;
+            font-size: 18px;
+            line-height: 1.25;
+            background-color: #f9f9f9;
+            break-inside: avoid;
+        }
+        .sheet-layout {
+            display: grid;
+            grid-template-columns: 4fr 4fr 2fr;
+            column-gap: 12px;
+            align-items: flex-start;
+        }
+        .questions-panel {
+            grid-column: 1 / 3;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 14px;
+            align-content: stretch;
+        }
+        .answers-panel {
+            grid-column: 3 / 4;
+            border-left: 1px solid #333;
+            padding-left: 20px;
+            text-align: left;
+            font-size: 14px;
+            line-height: 1.1;
+            align-self: stretch;
+        }
+        .answer-item {
+            margin-bottom: 6px;
+            break-inside: avoid;
+            display: flex;
+            justify-content: flex-start;
+            align-items: baseline;
+            gap: 6px;
+        }
+        .answer-no {
+            flex: 0 0 auto;
+        }
+        .answer-value {
+            flex: 1;
+            text-align: left;
+            overflow-wrap: anywhere;
+        }
+        
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+            html, body {
+                width: auto;
+                height: auto;
+                margin: 0;
+                padding: 0;
+            }
+            .sidebar {
+                display: none;
+            }
+            .container {
+                height: auto;
+            }
+            .main-content {
+                padding: 0;
+                width: 100%;
+            }
+            h1 {
+                display: none;
+            }
+            .questions {
+                margin-top: 0;
+                height: calc(297mm - 16mm);
+                overflow: hidden;
+            }
+            .question {
+                border: none;
+                border-radius: 0;
+                padding: 3px 4px;
+                font-size: 13px;
+                line-height: 1.25;
+                background-color: white;
+            }
+            .sheet-layout {
+                height: 100%;
+                display: grid;
+                grid-template-columns: 4fr 4fr 2fr;
+                column-gap: 3mm;
+            }
+            .questions-panel {
+                grid-column: 1 / 3;
+                height: 100%;
+                gap: 4px 8px;
+                grid-auto-rows: minmax(0, 1fr);
+                align-content: stretch;
+                min-width: 0;
+            }
+            .answers-panel {
+                grid-column: 3 / 4;
+                padding-left: 4mm;
+                font-size: 10.5px;
+                line-height: 1.15;
+                text-align: left;
+                min-width: 0;
+                overflow: visible;
+            }
+            .answer-item {
+                margin-bottom: 2px;
+                overflow: visible;
+            }
+            .answer-value {
+                overflow-wrap: normal;
+                word-break: keep-all;
+            }
+            body {
+                background-color: white;
+                overflow: visible;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h2>生成类型</h2>
+            <ul id="questionTypeList">
+
+                <li data-value="fourDigitAddSub">4位数加减运算练习</li>
+                <li data-value="roundAddition" class="active">凑整加法练习</li>
+                <li data-value="roundSubtraction">凑整减法练习</li>
+                <li data-value="addition">100以内连加</li>
+                <li data-value="subtraction">100以内连减</li>
+                <li data-value="subtract9">减9练习</li>
+                <li data-value="multiplication">连乘运算</li>
+                <li data-value="division">连除运算</li>
+                <li data-value="mixedOperation">3数混合运算</li>
+                <li data-value="remainder">求余数练习</li>
+                <li data-value="remainderAdvanced">求余数 >100</li>
+            </ul>
+            <div class="sidebar-buttons">
+                <button id="printBtn" onclick="window.print()">打印</button>
+            </div>
+        </div>
+        <div class="main-content">
+            <h1>数学运算题生成器</h1>
+            <div id="questions" class="questions"></div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化列表点击事件
+        document.addEventListener('DOMContentLoaded', function() {
+            const listItems = document.querySelectorAll('#questionTypeList li');
+            listItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // 移除所有active类
+                    listItems.forEach(i => i.classList.remove('active'));
+                    // 添加active类到当前点击项
+                    this.classList.add('active');
+                    // 自动生成题目
+                    generateQuestions();
+                });
+            });
+            
+            // 页面加载完成后自动生成默认选中的题目
+            generateQuestions();
+        });
+        
+        function generateQuestions() {
+            const questions = [];
+            const activeItem = document.querySelector('#questionTypeList li.active');
+            if (!activeItem) {
+                return; // 如果没有选中项，直接返回
+            }
+            const questionType = activeItem.dataset.value;
+            
+            if (questionType === 'fourDigitAddSub') {
+                // 生成40道4位数加减运算
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateFourDigitAddSub());
+                }
+            } else if (questionType === 'addition') {
+                // 生成40道100以内连加算式
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateAdditionChain());
+                }
+            } else if (questionType === 'subtraction') {
+                // 生成40道100以内连减算式
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateSubtractionChain());
+                }
+            } else if (questionType === 'multiplication') {
+                // 生成40道连乘算式
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateMultiplicationChain());
+                }
+            } else if (questionType === 'division') {
+                // 生成40道连除算式
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateDivisionChain());
+                }
+            } else if (questionType.startsWith('凑')) {
+                // 凑数练习：1、3、5、7...为加法，2、4、6...为减法
+                const target = parseInt(questionType.replace('凑', ''));
+                // 生成40道题目，按顺序交替生成加法和减法
+                for (let i = 0; i < 40; i++) {
+                    if (i % 2 === 0) {
+                        // 奇数位置（0, 2, 4...）生成加法题
+                        let a, b;
+                        if (target === 19) {
+                            // 凑19特殊处理，允许数字大于10
+                            a = Math.floor(Math.random() * 9) + 10; // 10-18
+                            b = target - a;
+                        } else {
+                            // 其他凑数练习，使用的数字严格小于10
+                            do {
+                                a = Math.floor(Math.random() * Math.min(9, target - 1)) + 1;
+                                b = target - a;
+                            } while (b >= 10);
+                        }
+                        questions.push(`${a} + ${b} =`);
+                    } else {
+                        // 偶数位置（1, 3, 5...）生成减法题
+                        let a;
+                        if (target === 19) {
+                            // 凑19特殊处理，允许数字大于10
+                            a = Math.floor(Math.random() * 18) + 1; // 1-18
+                        } else {
+                            // 其他凑数练习，使用的数字严格小于10
+                            a = Math.floor(Math.random() * Math.min(9, target - 1)) + 1;
+                        }
+                        questions.push(`${target} - ${a} =`);
+                    }
+                }
+            } else if (questionType === 'subtract9') {
+                // 减9练习
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateSubtract9());
+                }
+            } else if (questionType === 'roundAddition') {
+                // 凑整加法练习
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateRoundAddition());
+                }
+            } else if (questionType === 'roundSubtraction') {
+                // 凑整减法练习
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateRoundSubtraction());
+                }
+            } else if (questionType === 'mixedOperation') {
+                // 生成40道3数混合运算
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateMixedOperation());
+                }
+            } else if (questionType === 'remainder') {
+                // 生成40道求余数练习
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateRemainder());
+                }
+            } else if (questionType === 'remainderAdvanced') {
+                // 生成40道求余数练习（高级）
+                for (let i = 0; i < 40; i++) {
+                    questions.push(generateRemainderAdvanced());
+                }
+            }
+            
+            // 显示题目
+            displayQuestions(questions);
+        }
+        
+        function generateAdditionChain() {
+            let numbers = [];
+            let sum = 0;
+            
+            // 生成3个数参加运算
+            for (let i = 0; i < 3; i++) {
+                // 确保总和不超过100
+                const max = 100 - sum;
+                if (max <= 0) break;
+                
+                const num = Math.floor(Math.random() * max) + 1;
+                numbers.push(num);
+                sum += num;
+            }
+            
+            return numbers.join(' + ') + ' =';
+        }
+        
+        function generateSubtractionChain() {
+            let numbers = [];
+            
+            // 生成被减数（10-100）
+            const firstNum = Math.floor(Math.random() * 91) + 10;
+            numbers.push(firstNum);
+            let current = firstNum;
+            
+            // 生成2个减数，总共3个数参加运算
+            for (let i = 0; i < 2; i++) {
+                // 确保结果非负且不等于被减数
+                const max = current;
+                if (max <= 0) break;
+                
+                let num;
+                do {
+                    num = Math.floor(Math.random() * max) + 1;
+                } while (i === 0 && num === firstNum); // 确保第一个减数不等于被减数
+                
+                numbers.push(num);
+                current -= num;
+            }
+            
+            return numbers.join(' - ') + ' =';
+        }
+        
+        function generateMakeNumber(target) {
+            // 生成一半的加法练习和一半的减法练习
+            if (Math.random() > 0.5) {
+                // 加法练习：a + b = target
+                let a = Math.floor(Math.random() * target) + 1;
+                let b = target - a;
+                return `${a} + ${b} =`;
+            } else {
+                // 减法练习：target - a = b
+                let a = Math.floor(Math.random() * (target - 1)) + 1; // 1到target-1
+                let b = target - a;
+                return `${target} - ${a} =`;
+            }
+        }
+        
+        function generateSubtract9() {
+            // 生成减9练习，一半是传统减9，一半是3个数连减
+            if (Math.random() > 0.5) {
+                // 传统减9练习：a - 9 =
+                let a = Math.floor(Math.random() * 91) + 9; // 9-100
+                return `${a} - 9 =`;
+            } else {
+                // 3个数连减练习：a - 9 - b =
+                let a = Math.floor(Math.random() * 80) + 19; // 19-99
+                let b = Math.floor(Math.random() * (a - 9)) + 1; // 1到(a-9)
+                return `${a} - 9 - ${b} =`;
+            }
+        }
+        
+        function generateRoundAddition() {
+            // 生成凑整加法练习，如：18 + 35 + 2 = 55（18+2=20）或 35 + 18 + 2 = 55（18+2=20）
+            const roundNumber = (Math.floor(Math.random() * 5) + 1) * 10; // 10, 20, 30, 40, 50
+            const a = roundNumber - (Math.floor(Math.random() * 9) + 1); // 如：20 - 2 = 18
+            const b = Math.floor(Math.random() * 50) + 1; // 1-50
+            const c = roundNumber - a; // 如：20 - 18 = 2
+            
+            // 随机决定凑整的位置：1表示a+c凑整，2表示b+c凑整
+            const roundPosition = Math.floor(Math.random() * 2) + 1;
+            
+            if (roundPosition === 1) {
+                // 第一个数和第三个数凑整：a + b + c =
+                return `${a} + ${b} + ${c} =`;
+            } else {
+                // 第二个数和第三个数凑整：b + a + c =
+                return `${b} + ${a} + ${c} =`;
+            }
+        }
+        
+        function generateRoundSubtraction() {
+            // 生成凑整减法练习，如：38 - 8 - 15 = 15 或 43 - 3 - 20 = 20
+            let a, roundNumber, b, c, result;
+            do {
+                a = Math.floor(Math.random() * 80) + 10; // 10-90
+                roundNumber = Math.round(a / 10) * 10;
+                b = Math.abs(a - roundNumber); // 凑整的数
+                c = Math.floor(Math.random() * (roundNumber - 1)) + 1; // 1到roundNumber-1
+                result = roundNumber - c;
+            } while (result <= 0);
+            return `${a} - ${b} - ${c} =`;
+        }
+        
+        function generateMultiplicationChain() {
+            let numbers = [];
+            let product = 1;
+            
+            // 生成3个数参加运算，结果不超过81，每个数不超过9
+            do {
+                numbers = [];
+                product = 1;
+                
+                for (let i = 0; i < 3; i++) {
+                    const num = Math.floor(Math.random() * 9) + 1; // 1-9
+                    numbers.push(num);
+                    product *= num;
+                }
+            } while (product > 81);
+            
+            // 打印连乘算式到控制台
+            const expression = numbers.join(' × ') + ' =';
+            console.log('Generated multiplication chain:', expression);
+            
+            return expression;
+        }
+        
+        function generateDivisionChain() {
+            let numbers = [];
+            let dividend, divisor1, divisor2;
+            let result;
+            
+            // 生成3个数的连续除法，确保结果为整数且被除数不超过81，结果不大于9
+            do {
+                // 生成除数1和除数2（1-9）
+                divisor1 = Math.floor(Math.random() * 9) + 1;
+                divisor2 = Math.floor(Math.random() * 9) + 1;
+                
+                // 生成商（1-9）
+                const quotient = Math.floor(Math.random() * 9) + 1;
+                
+                // 计算被除数
+                dividend = quotient * divisor1 * divisor2;
+                result = quotient;
+            } while (dividend > 81 || result > 9);
+            
+            numbers = [dividend, divisor1, divisor2];
+            const expression = numbers.join(' ÷ ') + ' =';
+            console.log('Generated division chain:', expression, 'Result:', result);
+            return expression;
+        }
+        
+        function generateMixedOperation() {
+            let numbers = [];
+            let operators = [];
+            let result;
+            let valid = false;
+            
+            do {
+                result = 0;
+                valid = false;
+                
+                // 生成2个运算符，确保包含加减乘除
+                operators = [];
+                const opSymbols = ['+', '-', '×', '÷'];
+                // 确保至少有一个乘除运算符
+                let hasMultiDiv = false;
+                while (operators.length < 2) {
+                    const op = opSymbols[Math.floor(Math.random() * opSymbols.length)];
+                    if (op === '×' || op === '÷') {
+                        hasMultiDiv = true;
+                    }
+                    operators.push(op);
+                }
+                if (!hasMultiDiv) {
+                    // 如果没有乘除，随机替换一个为乘除
+                    const index = Math.floor(Math.random() * 2);
+                    operators[index] = opSymbols[Math.floor(Math.random() * 2) + 2]; // 2-3 对应 × ÷
+                }
+                
+                // 生成3个数
+                numbers = [];
+                for (let i = 0; i < 3; i++) {
+                    if (i < 2 && (operators[i] === '×' || operators[i] === '÷')) {
+                        // 乘法左右两边的数不大于9
+                        numbers.push(Math.floor(Math.random() * 9) + 1);
+                    } else if (i === 2 && operators[1] === '÷') {
+                        // 除法的除数不大于9
+                        numbers.push(Math.floor(Math.random() * 9) + 1);
+                    } else {
+                        // 其他情况生成1-50的数
+                        numbers.push(Math.floor(Math.random() * 50) + 1);
+                    }
+                }
+                
+                // 检查并计算结果
+                try {
+                    // 检查乘法操作数
+                    for (let i = 0; i < operators.length; i++) {
+                        if (operators[i] === '×') {
+                            if (numbers[i] > 9 || numbers[i + 1] > 9) {
+                                throw new Error('乘法操作数大于9');
+                            }
+                        }
+                    }
+                    
+                    // 检查除法
+                    for (let i = 0; i < operators.length; i++) {
+                        if (operators[i] === '÷') {
+                            if (numbers[i] % numbers[i + 1] !== 0) {
+                                throw new Error('除法结果不是整数');
+                            }
+                        }
+                    }
+                    
+                    // 计算中间结果和最终结果
+                    let tempNumbers = [...numbers];
+                    let tempOperators = [...operators];
+                    let intermediateResults = [];
+                    
+                    // 先处理乘法和除法
+                    let i = 0;
+                    while (i < tempOperators.length) {
+                        if (tempOperators[i] === '×' || tempOperators[i] === '÷') {
+                            const a = tempNumbers[i];
+                            const b = tempNumbers[i + 1];
+                            let res;
+                            
+                            if (tempOperators[i] === '×') {
+                                res = a * b;
+                            } else {
+                                res = a / b;
+                            }
+                            
+                            intermediateResults.push(res);
+                            tempNumbers.splice(i, 2, res);
+                            tempOperators.splice(i, 1);
+                        } else {
+                            i++;
+                        }
+                    }
+                    
+                    // 处理加减法
+                    result = tempNumbers[0];
+                    for (let i = 0; i < tempOperators.length; i++) {
+                        if (tempOperators[i] === '+') {
+                            result += tempNumbers[i + 1];
+                        } else {
+                            result -= tempNumbers[i + 1];
+                        }
+                    }
+                    
+                    // 检查中间结果和最终结果
+                    if (intermediateResults.some(r => r < 0) || result < 0) {
+                        throw new Error('中间结果或最终结果小于0');
+                    }
+                    
+                    valid = true;
+                } catch (e) {
+                    valid = false;
+                    continue;
+                }
+            } while (!valid);
+            
+            // 构建表达式
+            let expression = `${numbers[0]} ${operators[0]} ${numbers[1]} ${operators[1]} ${numbers[2]} =`;
+            return expression;
+        }
+        
+        function generateRemainder() {
+            let dividend, divisor;
+            
+            do {
+                // 生成除数（2-9）
+                divisor = Math.floor(Math.random() * 8) + 2;
+                // 生成商（1-10）
+                const quotient = Math.floor(Math.random() * 10) + 1;
+                // 生成余数（1-除数-1）
+                const remainder = Math.floor(Math.random() * (divisor - 1)) + 1;
+                // 计算被除数 = 商 × 除数 + 余数
+                dividend = quotient * divisor + remainder;
+            } while (dividend > 99);
+            
+            return `${dividend} ÷ ${divisor} =`;
+        }
+        
+        function generateRemainderAdvanced() {
+            let dividend, divisor;
+            
+            do {
+                // 生成除数（2-9）
+                divisor = Math.floor(Math.random() * 8) + 2;
+                // 生成商（10-99，确保被除数是3位数）
+                const quotient = Math.floor(Math.random() * 90) + 10;
+                // 生成余数（1-除数-1）
+                const remainder = Math.floor(Math.random() * (divisor - 1)) + 1;
+                // 计算被除数 = 商 × 除数 + 余数
+                dividend = quotient * divisor + remainder;
+            } while (dividend < 100 || dividend > 999);
+            
+            return `${dividend} ÷ ${divisor} =`;
+        }
+        
+        function generateFourDigitAddSub() {
+            let a, b, operator, result;
+            
+            do {
+                a = Math.floor(Math.random() * 9000) + 1000; // 1000-9999
+                b = Math.floor(Math.random() * 9000) + 1000; // 1000-9999
+                operator = Math.random() > 0.5 ? '+' : '-';
+                
+                if (operator === '+') {
+                    result = a + b;
+                } else {
+                    result = a - b;
+                }
+            } while (result < 0);
+            
+            return `${a} ${operator} ${b} =`;
+        }
+        
+        function generateComplexOperation() {
+            let numbers = [];
+            let operators = [];
+            let result;
+            let valid = false;
+            
+            do {
+                result = 0;
+                valid = false;
+                
+                // 生成2个运算符
+                operators = [];
+                const opSymbols = ['+', '-', '×', '÷'];
+                for (let i = 0; i < 2; i++) {
+                    operators.push(opSymbols[Math.floor(Math.random() * opSymbols.length)]);
+                }
+                
+                // 生成3个数，根据运算符类型生成合适的数字
+                numbers = [];
+                for (let i = 0; i < 3; i++) {
+                    if (i < 2 && (operators[i] === '×' || operators[i] === '÷')) {
+                        // 对于乘除法，生成1-9的数字
+                        numbers.push(Math.floor(Math.random() * 9) + 1);
+                    } else if (i === 2 && operators[1] === '÷') {
+                        // 对于第二个运算符是除法的情况，第三个数字（除数）生成1-9
+                        numbers.push(Math.floor(Math.random() * 9) + 1);
+                    } else {
+                        // 对于加减法，生成1-50的数字
+                        numbers.push(Math.floor(Math.random() * 50) + 1);
+                    }
+                }
+                
+                // 计算结果（考虑运算符优先级）
+                try {
+                    // 检查所有运算
+                    console.log('Checking expression:', `${numbers[0]} ${operators[0]} ${numbers[1]} ${operators[1]} ${numbers[2]}`);
+                    
+                    for (let i = 0; i < operators.length; i++) {
+                        if (operators[i] === '÷') {
+                            const a = numbers[i];
+                            const b = numbers[i + 1];
+                            const divisionResult = a / b;
+                            console.log('Checking division:', a, '÷', b, '=', divisionResult);
+                            if (a > 81) {
+                                console.log('Dividend too large:', a);
+                                throw new Error('Dividend too large');
+                            }
+                            if (b > 9) {
+                                console.log('Divisor too large:', b);
+                                throw new Error('Divisor too large');
+                            }
+                            if (b === 0 || a % b !== 0) {
+                                console.log('Division error:', a, '÷', b);
+                                throw new Error('Division error');
+                            }
+                            if (divisionResult > 9) {
+                                console.log('Division result too large:', divisionResult);
+                                throw new Error('Division result too large');
+                            }
+                        } else if (operators[i] === '×') {
+                            const a = numbers[i];
+                            const b = numbers[i + 1];
+                            console.log('Checking multiplication:', a, '×', b);
+                            if (a > 9 || b > 9) {
+                                console.log('Multiplication operands too large:', a, '×', b);
+                                throw new Error('Multiplication operands too large');
+                            }
+                        }
+                    }
+                    
+                    // 处理乘除优先
+                    let tempNumbers = [...numbers];
+                    let tempOperators = [...operators];
+                    
+                    // 先处理乘法和除法
+                    let i = 0;
+                    while (i < tempOperators.length) {
+                        if (tempOperators[i] === '×' || tempOperators[i] === '÷') {
+                            const a = tempNumbers[i];
+                            const b = tempNumbers[i + 1];
+                            let res;
+                            
+                            if (tempOperators[i] === '×') {
+                                res = a * b;
+                            } else {
+                                res = a / b;
+                            }
+                            
+                            tempNumbers.splice(i, 2, res);
+                            tempOperators.splice(i, 1);
+                        } else {
+                            i++;
+                        }
+                    }
+                    
+                    // 处理加减法
+                    result = tempNumbers[0];
+                    for (let i = 0; i < tempOperators.length; i++) {
+                        if (tempOperators[i] === '+') {
+                            result += tempNumbers[i + 1];
+                        } else {
+                            result -= tempNumbers[i + 1];
+                        }
+                    }
+                    
+                    console.log('Valid expression:', `${numbers[0]} ${operators[0]} ${numbers[1]} ${operators[1]} ${numbers[2]} =`, 'Result:', result);
+                    valid = true;
+                } catch (e) {
+                    // 如果计算出错（如除零或非整数除法），重新生成
+                    console.log('Error:', e.message);
+                    valid = false;
+                    continue;
+                }
+            } while (!valid || result < 0 || result > 100);
+            
+            // 构建表达式
+            let expression = `${numbers[0]} ${operators[0]} ${numbers[1]} ${operators[1]} ${numbers[2]} =`;
+            
+            return expression;
+        }
+        
+        function generateTwoDigitAddSub() {
+            let a, b, operator, result;
+            
+            do {
+                a = Math.floor(Math.random() * 90) + 10; // 10-99
+                b = Math.floor(Math.random() * 90) + 10; // 10-99
+                operator = Math.random() > 0.5 ? '+' : '-';
+                
+                if (operator === '+') {
+                    result = a + b;
+                } else {
+                    result = a - b;
+                }
+            } while (result < 0 || result > 100);
+            
+            return `${a} ${operator} ${b} =`;
+        }
+        
+        function generateMultiplication() {
+            let a, b, result;
+            
+            do {
+                a = Math.floor(Math.random() * 10) + 1; // 1-10
+                b = Math.floor(Math.random() * 10) + 1; // 1-10
+                result = a * b;
+            } while (result > 100);
+            
+            return `${a} × ${b} =`;
+        }
+        
+        function generateAddMultiCombination() {
+            let a, b, c, result;
+            
+            do {
+                a = Math.floor(Math.random() * 10) + 1; // 1-10
+                b = Math.floor(Math.random() * 10) + 1; // 1-10
+                c = Math.floor(Math.random() * 50) + 1; // 1-50
+                
+                // 生成 a × b + c 或 c + a × b 形式
+                if (Math.random() > 0.5) {
+                    result = a * b + c;
+                    return `${a} × ${b} + ${c} =`;
+                } else {
+                    result = c + a * b;
+                    return `${c} + ${a} × ${b} =`;
+                }
+            } while (result < 0 || result > 100);
+        }
+        
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+        
+        function displayQuestions(questions) {
+            const container = document.getElementById('questions');
+            container.innerHTML = '';
+            
+            // 获取当前选中的题目类型
+            const activeItem = document.querySelector('#questionTypeList li.active');
+            const questionType = activeItem ? activeItem.dataset.value : '';
+            
+            // 判断是否需要调整序号顺序（除法运算）
+            const isDivision = questionType === 'division';
+            
+            // 保存答案
+            const answers = [];
+            
+            function calculateAnswer(questionText) {
+                const expr = questionText.replace(/\s*=\s*$/, '').trim();
+                const isRemainderQuestion = /^\d+\s*÷\s*\d+$/.test(expr);
+                
+                if (isRemainderQuestion) {
+                    const [dividend, divisor] = expr.split('÷').map(item => Number(item.trim()));
+                    const quotient = Math.floor(dividend / divisor);
+                    const remainder = dividend % divisor;
+                    return `${quotient}……${remainder}`;
+                }
+                
+                const safeExpr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+                const result = Function(`"use strict"; return (${safeExpr});`)();
+                
+                if (!Number.isFinite(result)) {
+                    return '计算错误';
+                }
+                
+                if (Number.isInteger(result)) {
+                    return String(result);
+                }
+                
+                return result.toFixed(2).replace(/\.00$/, '');
+            }
+            
+            // 创建一个包含题目和答案的容器
+            const contentContainer = document.createElement('div');
+            contentContainer.className = 'sheet-layout';
+            
+            // 题目容器，设置为2列网格
+            const questionsContainer = document.createElement('div');
+            questionsContainer.className = 'questions-panel';
+            
+            // 答案容器
+            const answersContainer = document.createElement('div');
+            answersContainer.id = 'answers';
+            answersContainer.className = 'answers-panel';
+            
+            // 重新排列题目顺序，使左侧列显示1-20，右侧列显示21-40
+            const leftColumn = questions.slice(0, 20); // 1-20题
+            const rightColumn = questions.slice(20, 40); // 21-40题
+            const orderedQuestions = [];
+            for (let i = 0; i < 20; i++) {
+                orderedQuestions.push(leftColumn[i]); // 左侧列题目
+                orderedQuestions.push(rightColumn[i]); // 右侧列题目
+            }
+            
+            orderedQuestions.forEach((question, index) => {
+                // 计算实际序号：左侧列1-20，右侧列21-40
+                const row = Math.floor(index / 2);
+                const col = index % 2;
+                let actualIndex;
+                if (col === 0) {
+                    // 左侧列：1-20
+                    actualIndex = row + 1;
+                } else {
+                    // 右侧列：21-40
+                    actualIndex = row + 21;
+                }
+                
+                // 添加题目
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.textContent = `${actualIndex}. ${question}`;
+                questionsContainer.appendChild(questionDiv);
+                
+                // 计算答案
+                try {
+                    const answerValue = calculateAnswer(question);
+                    answers.push({
+                        no: `${actualIndex}.`,
+                        value: answerValue
+                    });
+                } catch (e) {
+                    answers.push({
+                        no: `${actualIndex}.`,
+                        value: '计算错误'
+                    });
+                }
+            });
+            
+            // 添加答案（按序号排序）
+            answers.sort((a, b) => parseInt(a.no) - parseInt(b.no));
+            answers.forEach((answer) => {
+                const answerDiv = document.createElement('div');
+                answerDiv.className = 'answer-item';
+
+                const noSpan = document.createElement('span');
+                noSpan.className = 'answer-no';
+                noSpan.textContent = answer.no;
+
+                const valueSpan = document.createElement('span');
+                valueSpan.className = 'answer-value';
+                valueSpan.textContent = answer.value;
+
+                answerDiv.appendChild(noSpan);
+                answerDiv.appendChild(valueSpan);
+                answersContainer.appendChild(answerDiv);
+            });
+            
+            // 组装容器
+            contentContainer.appendChild(questionsContainer);
+            contentContainer.appendChild(answersContainer);
+            container.appendChild(contentContainer);
+        }
+    </script>
+</body>
+</html>

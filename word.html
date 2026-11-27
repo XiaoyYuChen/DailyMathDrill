@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>应用题生成器 - 数学每日一练</title>
+    <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="page-word show-answers">
+    <div class="layout">
+        <aside class="sidebar">
+            <h2>应用题类型</h2>
+            <nav class="type-nav">
+                <div class="type-group">
+                    <div class="type-group-title">小学3年级</div>
+                    <ul id="typeList" class="type-list"></ul>
+                </div>
+            </nav>
+            <div class="settings">
+                <label>题目数量 <input type="number" id="countInput" min="1" max="30" value="5"></label>
+                <label>显示答案 <input type="checkbox" id="showAnswerToggle" checked></label>
+            </div>
+            <div class="sidebar-actions">
+                <button class="btn" id="regenBtn">重新出题</button>
+                <button class="btn btn-print" id="printBtn">打印</button>
+                <a class="btn-ghost" href="index.html">← 返回首页</a>
+            </div>
+        </aside>
+        <main class="main">
+            <h1>应用题练习</h1>
+            <div class="worksheet">
+                <div class="sheet-toolbar">
+                    <button class="btn btn-print" id="quickPrintBtn">一键打印</button>
+                </div>
+                <ol id="wordQuestions" class="wp-list"></ol>
+                <div id="wordAnswers" class="wp-answers">
+                    <div class="cut-line"><span>裁剪线</span></div>
+                    <h2 class="answers-title">参考答案</h2>
+                    <ol id="answerList" class="answer-list"></ol>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="assets/word.js" defer></script>
+</body>
+</html>
