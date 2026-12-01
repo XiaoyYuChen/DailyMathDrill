@@ -495,6 +495,131 @@ body.page-home {
     font-weight: 600;
 }
 
+/* ==================== 手机端适配 ==================== */
+@media (max-width: 768px) {
+    body.page-oral,
+    body.page-word {
+        overflow: visible;
+    }
+
+    .layout {
+        flex-direction: column;
+        height: auto;
+        min-height: 100vh;
+    }
+
+    .sidebar {
+        width: auto;
+        flex: none;
+        height: auto;
+        padding: 14px 16px 12px;
+    }
+
+    .sidebar h2 {
+        margin-bottom: 10px;
+        font-size: 16px;
+    }
+
+    .type-list {
+        max-height: 30vh;
+        margin-bottom: 10px;
+    }
+
+    .type-nav {
+        max-height: 38vh;
+        margin-bottom: 10px;
+    }
+
+    .sidebar-actions {
+        flex-direction: row;
+        align-items: stretch;
+        gap: 8px;
+        padding-top: 0;
+    }
+
+    .sidebar-actions .btn {
+        width: auto;
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 14px;
+    }
+
+    .btn-ghost {
+        width: auto;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        padding: 8px 12px;
+    }
+
+    .main {
+        padding: 14px 16px 24px;
+        overflow: visible;
+    }
+
+    .main h1 {
+        margin-bottom: 10px;
+        font-size: 19px;
+    }
+
+    /* 口算：题目两列，答案改为底部两列 */
+    body.page-oral .sheet-layout {
+        display: block;
+    }
+
+    body.page-oral .questions-panel {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px 8px;
+    }
+
+    body.page-oral .question {
+        padding: 6px 4px;
+        font-size: 15px;
+    }
+
+    body.page-oral .answers-panel {
+        margin-top: 12px;
+        padding: 12px 0 0;
+        border-left: none;
+        border-top: 1px solid #999;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 2px 12px;
+        font-size: 12px;
+    }
+
+    body.page-oral .answer-item {
+        margin-bottom: 4px;
+    }
+
+    /* 应用题 */
+    body.page-word .wp-no {
+        font-size: 16px;
+    }
+
+    body.page-word .wp-text {
+        font-size: 16px;
+    }
+
+    body.page-word .wp-line {
+        height: 22px;
+    }
+
+    body.page-word .answer-list {
+        gap: 4px 12px;
+        font-size: 13px;
+    }
+
+    /* 首页 */
+    .home-header h1 {
+        font-size: 26px;
+    }
+
+    .entry-card {
+        flex: 1 1 100%;
+    }
+}
+
 /* ==================== 打印 ==================== */
 @page {
     size: A4 portrait;
@@ -515,6 +640,22 @@ body.page-home {
         padding: 0;
         overflow: visible;
         background-color: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    /* 移动打印引擎兼容：解除 100vh 与 overflow 截断 */
+    body.page-oral,
+    body.page-word {
+        height: auto;
+        overflow: visible;
+    }
+
+    .layout {
+        display: block;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
     }
 
     .sidebar,
@@ -532,7 +673,6 @@ body.page-home {
     body.page-oral .questions {
         height: calc(297mm - 16mm);
         margin-top: 0;
-        overflow: hidden;
     }
 
     body.page-oral .question {
