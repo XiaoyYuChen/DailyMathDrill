@@ -33,7 +33,7 @@ const MONEY_PAIRS = [
     [100, 5], [100, 10], [100, 20]
 ];
 
-const TEMPLATES = {
+const BASE_TEMPLATES = {
     swapOneStep: {
         name: '一步等量代换',
         generate() {
@@ -235,58 +235,274 @@ const TEMPLATES = {
     }
 };
 
+/* ==================== 智慧加油站（拓展题） ==================== */
+
+const EXT_TEMPLATES = {
+    sumDiffMultiple: {
+        name: '和差倍问题',
+        generate() {
+            const who1 = pick(['哥哥', '姐姐', '小明', '小红']);
+            const who2 = pick(['弟弟', '妹妹', '小华', '小丽']);
+            const item = pick(['邮票', '卡片', '贴纸', '弹珠']);
+            const k = randInt(2, 5);
+            const u = randInt(3, 20);
+            const big = k * u;
+
+            if (Math.random() < 0.5) {
+                const total = big + u;
+                return {
+                    text: `${who1}和${who2}一共有 ${total} 张${item}，${who1}的${item}张数是${who2}的 ${k} 倍。两人各有多少张${item}？`,
+                    answer: `${who1} ${big} 张，${who2} ${u} 张`
+                };
+            }
+
+            const diff = big - u;
+            return {
+                text: `${who1}比${who2}多 ${diff} 张${item}，${who1}的${item}张数是${who2}的 ${k} 倍。两人各有多少张${item}？`,
+                answer: `${who1} ${big} 张，${who2} ${u} 张`
+            };
+        }
+    },
+
+    interval: {
+        name: '间隔问题',
+        generate() {
+            const mode = randInt(1, 3);
+
+            if (mode === 1) {
+                const sections = randInt(3, 8);
+                const minutes = randInt(2, 10);
+                return {
+                    text: `把一根木头锯成 ${sections} 段，每锯一次需要 ${minutes} 分钟，一共需要多少分钟？`,
+                    answer: `${(sections - 1) * minutes} 分钟`
+                };
+            }
+
+            if (mode === 2) {
+                const floor = randInt(3, 9);
+                const steps = randInt(12, 24);
+                return {
+                    text: `小明从 1 楼走到 ${floor} 楼，每上一层楼要走 ${steps} 级台阶，一共要走多少级台阶？`,
+                    answer: `${(floor - 1) * steps} 级`
+                };
+            }
+
+            const length = pickStep(20, 100, 5);
+            const gap = pick([2, 4, 5].filter(value => length % value === 0));
+            return {
+                text: `在一条长 ${length} 米的小路一旁栽树，每隔 ${gap} 米栽一棵（两端都栽），一共要栽多少棵树？`,
+                answer: `${length / gap + 1} 棵`
+            };
+        }
+    },
+
+    cycle: {
+        name: '周期问题',
+        generate() {
+            const useColor = Math.random() < 0.5;
+            const units = useColor
+                ? pick([['红', '黄', '蓝'], ['红', '黄', '蓝', '绿']])
+                : ['△', '○', '□'];
+            const label = useColor ? '彩旗' : '图形';
+            const n = randInt(12, 40);
+            const unitLength = units.length;
+            const target = units[(n - 1) % unitLength];
+
+            if (Math.random() < 0.5) {
+                const question = useColor
+                    ? `按“${units.join(' ')}”的顺序重复排列彩旗，第 ${n} 面彩旗是什么颜色？`
+                    : `按“${units.join(' ')}”的顺序重复排列图形，第 ${n} 个图形是什么？`;
+                return {
+                    text: question,
+                    answer: useColor ? `${target}色` : target
+                };
+            }
+
+            const ask = pick(units);
+            let count = Math.floor(n / unitLength) * units.filter(unit => unit === ask).length;
+            for (let i = 0; i < n % unitLength; i++) {
+                if (units[i] === ask) count++;
+            }
+            return {
+                text: `按“${units.join(' ')}”的顺序重复排列${label}，前 ${n} 个${label}中有多少个是${ask}？`,
+                answer: `${count} 个`
+            };
+        }
+    },
+
+    age: {
+        name: '年龄问题',
+        generate() {
+            const child = pick(['小明', '小红', '小华', '小丽']);
+            const parent = pick(['爸爸', '妈妈']);
+            const childAge = randInt(6, 11);
+            const times = randInt(2, 4);
+            const years = randInt(1, 8);
+            const parentAge = times * (childAge + years) - years;
+            return {
+                text: `${child}今年 ${childAge} 岁，${parent}今年 ${parentAge} 岁。几年后${parent}的年龄是${child}的 ${times} 倍？`,
+                answer: `${years} 年后`
+            };
+        }
+    },
+
+    advancedSwap: {
+        name: '多步等量代换',
+        generate() {
+            const times = randInt(2, 3);
+            const apples = randInt(1, 3);
+            const pears = randInt(2, 4);
+            const unit = pickStep(10, 50, 5);
+            const total = (apples + pears * times) * unit;
+            return {
+                text: `${apples} 个苹果和 ${pears} 个梨一共重 ${total} 克。1 个梨的质量是 1 个苹果的 ${times} 倍，1 个苹果重多少克？1 个梨重多少克？`,
+                answer: `苹果 ${unit} 克，梨 ${times * unit} 克`
+            };
+        }
+    },
+
+    comboSet: {
+        name: '搭配与集合',
+        generate() {
+            if (Math.random() < 0.5) {
+                const topCount = randInt(2, 5);
+                const bottomCount = randInt(2, 5);
+                const top = pick(['上衣', '帽子']);
+                const bottom = pick(['裤子', '裙子']);
+                return {
+                    text: `有 ${topCount} 件不同的${top}和 ${bottomCount} 条不同的${bottom}，一件${top}配一条${bottom}，一共有多少种不同的搭配？`,
+                    answer: `${topCount * bottomCount} 种`
+                };
+            }
+
+            const chinese = randInt(10, 25);
+            const math = randInt(8, 20);
+            const both = randInt(3, Math.min(chinese, math) - 1);
+            return {
+                text: `参加语文小组的有 ${chinese} 人，参加数学小组的有 ${math} 人，两个小组都参加的有 ${both} 人。参加这两个小组的一共有多少人？`,
+                answer: `${chinese + math - both} 人`
+            };
+        }
+    },
+
+    multiStep: {
+        name: '多步应用题',
+        generate() {
+            const mode = randInt(1, 4);
+
+            if (mode === 1) {
+                const perBox = randInt(12, 30);
+                const boxes = randInt(3, 8);
+                const drank = randInt(5, perBox + 10);
+                return {
+                    text: `每箱有 ${perBox} 瓶饮料，买来 ${boxes} 箱，喝掉 ${drank} 瓶，还剩多少瓶？`,
+                    answer: `${perBox * boxes - drank} 瓶`
+                };
+            }
+
+            if (mode === 2) {
+                const plates = randInt(2, 8);
+                const perPlate = randInt(3, 15);
+                const given = randInt(5, 20);
+                const total = plates * perPlate + given;
+                return {
+                    text: `有 ${total} 个苹果，送给邻居 ${given} 个，剩下的平均装在 ${plates} 个盘子里，每个盘子装多少个？`,
+                    answer: `${perPlate} 个`
+                };
+            }
+
+            if (mode === 3) {
+                const unitPrice = randInt(3, 12);
+                const first = randInt(2, 5);
+                const second = randInt(6, 9);
+                return {
+                    text: `${first} 支同样的笔要 ${unitPrice * first} 元，买 ${second} 支这样的笔要多少元？`,
+                    answer: `${unitPrice * second} 元`
+                };
+            }
+
+            const origin = randInt(200, 500);
+            const lent = randInt(20, 90);
+            const returned = randInt(10, 50);
+            return {
+                text: `图书馆原来有故事书 ${origin} 本，上午借出 ${lent} 本，下午又还回 ${returned} 本，现在有多少本？`,
+                answer: `${origin - lent + returned} 本`
+            };
+        }
+    }
+};
+
+const ALL_TEMPLATES = Object.assign({}, BASE_TEMPLATES, EXT_TEMPLATES);
+
 /* ==================== 出题 ==================== */
 
 function makeQuestion(key, seen) {
     // 同一份卷子内尽量不出重复题面
     for (let attempt = 0; attempt < 30; attempt++) {
-        const question = TEMPLATES[key].generate();
+        const question = ALL_TEMPLATES[key].generate();
         if (!seen.has(question.text)) {
             seen.add(question.text);
             return question;
         }
     }
-    return TEMPLATES[key].generate();
+    return ALL_TEMPLATES[key].generate();
 }
 
 function buildQuestions(type, count) {
     const seen = new Set();
     const questions = [];
 
+    let keys;
     if (type === 'all') {
-        const keys = shuffle(Object.keys(TEMPLATES));
-        let index = 0;
+        keys = shuffle(Object.keys(BASE_TEMPLATES));
+    } else if (type === 'extAll') {
+        keys = shuffle(Object.keys(EXT_TEMPLATES));
+    } else {
         while (questions.length < count) {
-            questions.push(makeQuestion(keys[index % keys.length], seen));
-            index++;
+            questions.push(makeQuestion(type, seen));
         }
-        return shuffle(questions);
+        return questions;
     }
 
+    let index = 0;
     while (questions.length < count) {
-        questions.push(makeQuestion(type, seen));
+        questions.push(makeQuestion(keys[index % keys.length], seen));
+        index++;
     }
-    return questions;
+    return shuffle(questions);
 }
 
 /* ==================== 渲染 ==================== */
 
 function renderTypeList() {
-    const list = document.getElementById('typeList');
+    const baseList = document.getElementById('typeList');
+    const extList = document.getElementById('extTypeList');
 
     const allItem = document.createElement('li');
     allItem.dataset.value = 'all';
     allItem.textContent = '全部混合';
-    list.appendChild(allItem);
+    baseList.appendChild(allItem);
 
-    Object.keys(TEMPLATES).forEach(key => {
+    Object.keys(BASE_TEMPLATES).forEach(key => {
         const item = document.createElement('li');
         item.dataset.value = key;
-        item.textContent = TEMPLATES[key].name;
-        list.appendChild(item);
+        item.textContent = BASE_TEMPLATES[key].name;
+        baseList.appendChild(item);
     });
 
-    list.querySelector('li').classList.add('active');
+    const extAllItem = document.createElement('li');
+    extAllItem.dataset.value = 'extAll';
+    extAllItem.textContent = '拓展题混合';
+    extList.appendChild(extAllItem);
+
+    Object.keys(EXT_TEMPLATES).forEach(key => {
+        const item = document.createElement('li');
+        item.dataset.value = key;
+        item.textContent = EXT_TEMPLATES[key].name;
+        extList.appendChild(item);
+    });
+
+    baseList.querySelector('li').classList.add('active');
 }
 
 function renderSheet(type, count) {
@@ -351,7 +567,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     let currentType = 'all';
 
-    const listItems = document.querySelectorAll('#typeList li');
+    const listItems = document.querySelectorAll('.type-list li');
     listItems.forEach(item => {
         item.addEventListener('click', function () {
             listItems.forEach(i => i.classList.remove('active'));
