@@ -495,6 +495,12 @@ body.page-home {
     font-weight: 600;
 }
 
+.more-title {
+    margin: 36px 0 16px;
+    font-size: 20px;
+    text-align: center;
+}
+
 /* ==================== 手机端适配 ==================== */
 @media (max-width: 768px) {
     body.page-oral,
